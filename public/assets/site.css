@@ -68,7 +68,7 @@ a:hover{text-decoration:underline}
 .seq .reel{display:block;position:sticky;top:0;height:100svh;overflow:hidden}
 .seq .reel canvas{width:100%;height:100%}
 .seq .reel .credit{position:absolute;right:var(--gut);bottom:18px}
-.steps{display:none}
+.ops.steps{display:none}
 /* the film is one pinned screen; --step is the scrolling for one part: about four wheel notches, on touch a short swipe */
 .seq .film{--step:min(50svh,460px)}
 @media(pointer:coarse){.seq .film{--step:72svh}}
@@ -77,11 +77,13 @@ a:hover{text-decoration:underline}
 .seq .past .copy{transform:translateY(-26px)}
 .seq .on .copy{opacity:1;visibility:visible;transform:none;transition:opacity .34s .1s,transform .55s var(--out) .06s,visibility 0s}
 .seq .on .copy>*{pointer-events:auto}
-@media(min-width:900px) and (min-height:620px) and (min-aspect-ratio:1/1){.seq .steps{display:flex;position:absolute;left:var(--gut);bottom:34px;margin:0;z-index:2}}
+@media(min-width:900px) and (min-height:620px) and (min-aspect-ratio:1/1){.seq .ops.steps{display:flex;position:absolute;left:var(--gut);bottom:34px;margin:0;z-index:2}}
 .seq .beat{position:absolute;inset:0;min-height:0;overflow:visible;display:block}
 .seq .beat>img{display:none}
 .seq .copy{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .seq .film>.credit{display:none}
+/* very short windows, such as a laptop at 200 percent zoom: the name starts below the navigation and everything fits */
+@media(max-height:420px){.seq .copy{justify-content:flex-start;padding-top:calc(var(--nav) + 8px);padding-bottom:8px}.copy .h1,.copy h2{font-size:2.1rem}.copy .tag{font-size:1.3rem;margin-top:6px}.copy .big{margin-top:8px;font-size:1rem;line-height:1.35}.copy .where{display:none}.copy .fact{margin-top:8px;font-size:1.05rem}.copy .acts,.copy>.more{margin-top:10px}.copy .acts{gap:4px 12px;font-size:15px}.copy .acts .btn{padding-inline:18px;font-size:15px}.copy>*{max-width:46vw}}
 
 /* statement */
 .say{padding:clamp(80px,12vh,130px) var(--gut)}
@@ -129,8 +131,8 @@ a:hover{text-decoration:underline}
 .seq .stage{--cstep:min(62svh,560px);--ch:max(100svh,600px);position:relative;display:grid;grid-template-rows:calc(var(--ch) + 3*var(--cstep))}
 @media(pointer:coarse){.seq .stage{--cstep:80svh}}
 .seq .stage .stop{position:absolute;top:calc(var(--i)*var(--cstep))}
-.seq .chap{grid-area:1/1;align-self:start;position:sticky;top:0;opacity:0;visibility:hidden;z-index:1;transition:opacity 0s .5s,visibility 0s .5s}
-.seq .chap.on{opacity:1;visibility:visible;z-index:2;transition:opacity .5s,visibility 0s}
+.seq .chap{grid-area:1/1;align-self:start;position:sticky;top:0;opacity:0;pointer-events:none;z-index:1;transition:opacity 0s .5s}
+.seq .chap.on{opacity:1;pointer-events:auto;z-index:2;transition:opacity .5s}
 .chap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .chap::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.62) 26%,rgba(0,0,0,.2) 54%,transparent 74%),linear-gradient(90deg,rgba(0,0,0,.66),rgba(0,0,0,.2) 46%,transparent 66%)}
 .chap>div{padding:0 var(--gut) clamp(56px,9vh,96px);width:100%}
@@ -243,6 +245,7 @@ footer{background:var(--tint);color:var(--soft);font-size:12px;line-height:1.5;p
 .cv .soft{margin-top:4px}
 .cv h4{margin:14px 0 0;font-size:1em;font-weight:600}.cv h4+.soft{margin-top:0}
 .cv li{position:relative;padding-left:18px;margin-top:9px;color:#333336}
+.cv li a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 .cv li::before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:#86868b}
 
 @media(max-width:1000px){
@@ -256,7 +259,7 @@ footer{background:var(--tint);color:var(--soft);font-size:12px;line-height:1.5;p
   .copy>*,.copy .h1{max-width:560px}
   .beat:not(#top) .big{color:#c7c7cc}
   .seq .copy{justify-content:flex-end;padding-bottom:max(58px,env(safe-area-inset-bottom))}
-  .seq .copy::before{content:"";position:absolute;inset:36% 0 0;max-width:none;z-index:-1;background:linear-gradient(0deg,#000 46%,rgba(0,0,0,.72) 66%,transparent)}
+  .seq .reel::after{content:"";position:absolute;inset:36% 0 0;background:linear-gradient(0deg,#000 46%,rgba(0,0,0,.72) 66%,transparent)}.seq .reel .credit{z-index:1}
   .copy .where{margin-top:14px}.copy .big{margin-top:12px}.fact{margin-top:14px}
   .seq .reel .credit,.film>.credit{right:auto;left:22px;bottom:20px}
 }
@@ -283,6 +286,7 @@ footer{background:var(--tint);color:var(--soft);font-size:12px;line-height:1.5;p
 }
 @media(max-width:700px){.climb{grid-template-columns:1fr;gap:26px}.climb a{height:auto}}
 @media(max-width:480px){.nav .opt{display:none}}
+@media(max-width:374px){.nav .wrap{gap:10px}}
 @media(max-width:350px){.nav .opt2{display:none}.nav .wrap{gap:11px}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}html.smooth{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{
@@ -353,6 +357,13 @@ footer{background:var(--tint);color:var(--soft);font-size:12px;line-height:1.5;p
 @media(max-width:700px) and (max-height:600px) and (orientation:portrait){
   .seq .stage{--ch:100svh}.chap{min-height:0}.chap{--film:20svh}.chap h3{font-size:1.75rem}.chap .txt{font-size:.95rem}
 }
+/* small phones: smaller type, so the name stays clear of the navigation and most of the cell stays in sight */
+@media(max-width:430px) and (min-height:421px) and (max-height:640px) and (orientation:portrait){
+  .seq .copy{padding-bottom:44px}.seq .reel .credit{bottom:14px}
+  .copy .h1{font-size:2.5rem}.copy h2{font-size:2.1rem}.copy .tag{font-size:1.4rem;margin-top:8px}
+  .copy .big{font-size:1rem;line-height:1.4;margin-top:10px}.copy .where{font-size:14px;line-height:1.4;margin-top:8px}.copy .fact{font-size:1.1rem;margin-top:10px}
+  .copy .acts{margin-top:12px;gap:4px 12px;font-size:15px}.copy .acts .btn{padding-inline:18px;font-size:15px}
+}
 
 /* four directions at Tesla */
 .head .big{margin-top:16px;max-width:none}
@@ -384,7 +395,8 @@ footer{background:var(--tint);color:var(--soft);font-size:12px;line-height:1.5;p
 .share div{min-width:0}.share i{display:block;height:44px;border-radius:10px;background:#a1a1a6;margin-bottom:12px}.share .hot i{background:var(--blue)}
 .share b{display:block;font-weight:600}.share span{display:block;color:var(--soft);font-size:.94em}
 .row:has(.share){display:block}.row:has(.share)>span{display:none}
-.tile.probe img{height:74%;object-position:38% 62%}
+.tile.rejects img{height:74%;object-position:38% 62%}
+@media(max-width:700px){.tile.fig.rejects{min-height:330px}.tile.fig.rejects img{height:62%}.tile.fig.rejects::after{background:linear-gradient(180deg,#000 42%,transparent 64%,rgba(0,0,0,.82) 100%)}}
 .quad dt b{all:unset;color:var(--ink);font-weight:600}
 @media(max-width:900px){.case{grid-template-columns:1fr;gap:30px}.pair{grid-template-columns:1fr}}
 @media(max-width:700px){

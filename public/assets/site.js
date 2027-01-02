@@ -24,6 +24,13 @@
     active = at; chaps.forEach(function (e, i) { e.classList.toggle('on', i === at); }); films.forEach(function (f) { f(); });
   }
   addEventListener('scroll', chapter, { passive: true }); addEventListener('resize', chapter);
+  // Tab key: the chapter that gets the focus comes forward. Asked again a moment later, because the browser scrolls to the focused control on its own.
+  if (staged) stage.addEventListener('focusin', function (e) {
+    var el = e.target, k = chaps.indexOf(el.closest('.chap')), stop = k < 0 ? null : stage.querySelectorAll('.stop')[k];
+    [0, 120, 420, 800].forEach(function (ms) {
+      setTimeout(function () { if (stop && document.activeElement === el && k !== active) stop.scrollIntoView({ behavior: 'instant', block: 'start' }); }, ms);
+    });
+  });
   document.querySelectorAll('video[data-src]').forEach(function (v) {
     var b = document.createElement('button'), held = still || !!net.saveData, queue = null, seen = false, refused = false, wanted = -1;
     var chap = v.closest('.chap'), me = chaps.indexOf(chap), next = chaps[me + 1];
@@ -66,7 +73,11 @@
     if (ops && cuts.length > 1) {
       var items = ops.children, raf = 0, shown = -1, says = v.parentNode.querySelectorAll('.says p');
       // Some films have one text for each part. It follows the film, and a clicked label changes it at once.
-      var say = function (k) { [].forEach.call(says, function (p, i) { p.classList.toggle('on', i === k); }); };
+      // While the keyboard is on the link in a text, that text stays. It follows the film again when the focus moves on.
+      var sheet = v.parentNode.querySelector('.says'), said = -1;
+      var kept = function () { try { return sheet.querySelector(':focus-visible'); } catch (e) { return sheet.contains(document.activeElement); } };
+      var say = function (k) { said = k; if (sheet && !kept()) [].forEach.call(says, function (p, i) { p.classList.toggle('on', i === k); }); };
+      if (sheet) sheet.addEventListener('focusout', function () { setTimeout(function () { if (said >= 0) say(said); }, 0); });
       var mark = function () {
         raf = 0;
         if (!v.duration || wanted >= 0) return;
@@ -164,7 +175,7 @@
   // The cell film: scroll position picks a frame. Each beat holds while its text is pinned.
   var film = document.querySelector('.film'), seq = root.classList.contains('seq') && film;
   var words = document.querySelectorAll('.say span');
-  var canvas, ctx, frames = [], beats = [], tall, count, now = 0, goal = 0, drawn = -1, dirty = true;
+  var canvas, ctx, frames = [], beats = [], tall, count, low = 0, now = 0, goal = 0, drawn = -1, dirty = true;
 
   // The full-size frame is fetched only once the film comes to rest, so scrolling stays smooth.
   var big = false, rest = 0, begin = null, idle = 0, more = null;
@@ -216,7 +227,7 @@
   function size() {
     var d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (!w || !h || (canvas.width === w && canvas.height === h)) return;
-    canvas.width = w; canvas.height = h; dirty = true; draw();
+    canvas.width = w; canvas.height = h; low = (nav.offsetHeight + 10) * d; dirty = true; draw();
   }
   function draw() {
     var want = Math.round(now * (count - 1)), n = want, o;
@@ -229,8 +240,16 @@
   function paint(im) {
     var W = canvas.width, H = canvas.height, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s, x, y;
     // Frames sit on pure black, so the frame may be smaller than the screen without a visible edge.
-    if (tall) { s = W / iw; x = 0; y = Math.min(0, (H - ih * s) / 2) + (H > ih * s ? H * 0.045 : 0); }
-    else { s = Math.max(H / ih, Math.min(W / iw, 1.08 * H / ih)); x = W - iw * s; y = (H - ih * s) / 2; }
+    // The cell starts below the navigation: its highest point is at 4.6 percent of an upright frame and 9.3 percent of a wide one.
+    // Upright tablets are wider than the frames were made for, so there the whole cell fits.
+    // The row of cells at the end runs out of the frame on both sides, so the frame has grown to the full width by then.
+    if (tall) {
+      var full = W / iw, fit = Math.min(full, 1.02 * H / ih), e = clamp((drawn / (count - 1) - 0.84) / 0.07, 0, 1);
+      e *= e * (3 - 2 * e); s = fit + (full - fit) * e; x = (W - iw * s) / 2;
+      y = Math.max(H > ih * full ? H * 0.045 : fit < full ? H * 0.03 * (1 - e) : 0, low - 0.046 * ih * s);
+    }
+    // In very short windows the frame shrinks a little, so the cell still ends inside the screen.
+    else { s = Math.min(Math.max(H / ih, Math.min(W / iw, 1.08 * H / ih)), (H - low) / (0.837 * ih)); x = W - iw * s; y = Math.max((H - ih * s) / 2, low - 0.093 * ih * s); }
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(im, x, y, iw * s, ih * s);
   }
