@@ -276,7 +276,7 @@ footer{background:var(--tint);color:var(--soft);font-size:12px;line-height:1.5;p
   .chap::before{inset:var(--nav) 0 auto;height:calc(var(--film) + .2svh);background:linear-gradient(0deg,#000,rgba(0,0,0,.25) 14%,transparent 30%)}
   .chap>div{padding-top:calc(var(--nav) + var(--film) + 14px);padding-bottom:0}
   .bio,.bio.top{grid-template-columns:1fr}.bio img{max-width:300px;justify-self:start}
-  .list li,.jobs li,.refs li{grid-template-columns:1fr}.list .date{text-align:left}.refs .date a{margin-left:.9em}.jobs .role{display:block;margin-top:8px}.jobs .role span{display:block}
+  .list li,.jobs li,.refs li{grid-template-columns:1fr}.list .date{text-align:left}.refs .date a{display:inline-block;margin-left:.9em}.jobs .role{display:block;margin-top:8px}.jobs .role span{display:block}
   .refs a,.cv li a{display:inline-block;padding-block:9px;margin-block:-9px}
   .end .acts{justify-content:center}.end .acts .btn,.end .copy-mail{width:min(100%,300px);justify-content:center}
   .row{grid-template-columns:1fr;gap:6px}
